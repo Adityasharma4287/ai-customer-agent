@@ -1,19 +1,18 @@
 import os
-import streamlit as st
 import google.generativeai as genai
+import streamlit as st
 
 st.set_page_config(page_title="Customer AI Agent", layout="centered")
 st.title("🤖 Customer Support AI Agent")
 
-# Streamlit secrets ya environment se key fetch karein
 api_key = st.secrets.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY", "")
 
 if api_key:
     genai.configure(api_key=api_key)
-   model = genai.GenerativeModel(
-    model_name="gemini-1.5-flash-latest",
-    system_instruction="You are a polite, helpful customer service assistant for an e-commerce platform.",
-)
+    try:
+        model = genai.GenerativeModel("gemini-1.5-flash-latest")
+    except Exception:
+        model = genai.GenerativeModel("gemini-pro")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -28,8 +27,11 @@ if prompt := st.chat_input("Ask a question..."):
         st.write(prompt)
 
     if api_key:
-        response = model.generate_content(prompt)
-        reply = response.text
+        try:
+            response = model.generate_content(prompt)
+            reply = response.text
+        except Exception as e:
+            reply = f"Error: {e}"
     else:
         reply = "Please set the GEMINI_API_KEY in Secrets."
 
