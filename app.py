@@ -5,14 +5,18 @@ import streamlit as st
 st.set_page_config(page_title="Customer AI Agent", layout="centered")
 st.title("🤖 Customer Support AI Agent")
 
+# Streamlit secrets ya environment se key load karein
 api_key = st.secrets.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY", "")
 
 if api_key:
     genai.configure(api_key=api_key)
-    try:
-        model = genai.GenerativeModel("gemini-1.5-flash-latest")
-    except Exception:
-        model = genai.GenerativeModel("gemini-pro")
+    # Available model names fallback chain
+    for model_id in ["gemini-1.5-flash-8b", "gemini-1.5-pro", "gemini-pro"]:
+        try:
+            model = genai.GenerativeModel(model_id)
+            break
+        except Exception:
+            continue
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
