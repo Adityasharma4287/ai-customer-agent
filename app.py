@@ -10,10 +10,10 @@ api_key = st.secrets.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY", "
 
 if api_key:
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel(
-        model_name="gemini-1.5-flash",
-        system_instruction="You are a polite, helpful customer service assistant for an e-commerce platform.",
-    )
+   model = genai.GenerativeModel(
+    model_name="gemini-1.5-flash-latest",
+    system_instruction="You are a polite, helpful customer service assistant for an e-commerce platform.",
+)
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
